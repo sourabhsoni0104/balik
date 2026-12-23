@@ -1,0 +1,91 @@
+# Balik
+
+**Lost pets come home. Unclaimed rewards go to a rescue.**
+
+[Open the live demo](https://YOUR-USERNAME.github.io/balik/)
+
+Balik is a lost-and-found board for pets in Malaysia. The name means "go home" in Malay. An owner posts a lost pet and can offer a reward. Anyone who finds an animal can check a photo of it against the open notices.
+
+This is a demo. Payments are simulated and no money moves.
+
+## How money reaches rescues
+
+- **Finders** can keep the reward, or give half or all of it to a rescue.
+- **Owners** can give some of a reward that wasn't needed, such as when the pet comes home alone.
+- **Friends** can give RM5, RM10 or RM20 in the pet's name.
+
+At launch, money would go straight to the rescue by DuitNow QR. Balik would never hold it.
+
+## Try it
+
+1. Open **I lost a pet** and post one or two photos of a cat or dog.
+2. Open **I found a pet** and check a different photo of the same animal, taken on another day.
+3. Press **Send a doctored copy** to see what happens when a scammer reuses the owner's photo.
+4. Press **Bahasa Melayu** to switch language.
+
+The first check is slower because it downloads the photo models.
+
+## How the photo check works
+
+| Photo | Result |
+|---|---|
+| The owner's own photo, even cropped or mirrored | Blocked |
+| The same animal in a new photo | The owner is told |
+| Hard to tell | The finder picks from up to five close notices, then takes another photo |
+| A different animal | No match |
+
+It all runs in the browser:
+
+1. YOLOS-tiny finds the cat or dog in the photo.
+2. DINOv2-small turns the animal into numbers that describe how it looks.
+3. A small layer we trained makes those numbers better at telling individual pets apart.
+4. A separate check compares the pictures directly to catch copies.
+
+## How it limits scams
+
+- Notices say there is a reward, but not how much.
+- Nobody pays until the owner confirms the pet is home.
+- Finders who return several pets in a month are held for review.
+
+## Results
+
+We tested on 1,324 pets from rescuers the model never saw. The score is how often the right pet is among the five closest out of 500 of the same species. Brackets show the 95% range.
+
+| Method | Photos from different places | Backgrounds removed |
+|---|---|---|
+| Colour and coat filter, if the finder enters exactly what the owner did | 55% (51% to 59%) | Not tested |
+| DINOv2-small before training | 47% (44% to 50%) | 67% (64% to 70%) |
+| **DINOv2-small with our layer** | **74% (71% to 77%)** | **81% (78% to 83%)** |
+
+- **Same pet, different places:** 54% trigger an alert, 41% count as possible matches, and 5% are missed.
+- **Lookalikes** (same species, breed and main colour): 1% trigger a false alert.
+- **Copies:** 96% of 2,162 doctored photos were caught, and 1% of real photos were blocked by mistake.
+
+## Limits
+
+- It was tested on adoption photos, not on real lost-pet cases.
+- An AI-made picture of the right animal can pass the check.
+- About 1 in 4 pets pasted onto a new background gets past the copy check.
+- Pets with one plain colour cause more false alerts.
+- Two photos taken seconds apart can look like a copy.
+
+## Privacy
+
+Photos stay on your device. If you share a notice, the link itself contains a small photo and the notice details, so anyone with the link can see them.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The app |
+| `malay.js` | The Malay text. To fix a translation, change only the Malay half of a line |
+| `model.json` | Our trained layer, the alert settings and the test results |
+
+## Run it on your computer
+
+Run `python -m http.server 8000` in this folder, then open `http://localhost:8000`. If you open `index.html` directly, the browser can't load `model.json` and the app uses untested starter settings.
+
+## Credits
+
+- [YOLOS-tiny](https://huggingface.co/Xenova/yolos-tiny) and [DINOv2-small](https://huggingface.co/Xenova/dinov2-small), run with [Transformers.js](https://github.com/huggingface/transformers.js)
+- Our layer was trained on a Kaggle dataset of pet adoption listings. No photos from it are in this repo.
