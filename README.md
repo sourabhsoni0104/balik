@@ -2,7 +2,7 @@
 
 **Lost pets come home. Unclaimed rewards go to a rescue.**
 
-[Open the live demo](https://YOUR-USERNAME.github.io/balik/)
+[Open the live demo](https://sourabhsoni0104.github.io/balik/)
 
 Balik is a lost-and-found board for pets in Malaysia. The name means "go home" in Malay. An owner posts a lost pet and can offer a reward. Anyone who finds an animal can check a photo of it against the open notices.
 
@@ -22,6 +22,8 @@ At launch, money would go straight to the rescue by DuitNow QR. Balik would neve
 2. Open **I found a pet** and check a different photo of the same animal, taken on another day.
 3. Press **Send a doctored copy** to see what happens when a scammer reuses the owner's photo.
 4. Press **Bahasa Melayu** to switch language.
+
+No pet nearby? Press **Add the sample pets** on the front page. It posts notices for Socks and Bo, and the **I found a pet** page then offers a different photo of each one to check.
 
 The first check is slower because it downloads the photo models.
 
@@ -66,6 +68,7 @@ We tested on 1,324 pets from rescuers the model never saw. The score is how ofte
 - It was tested on adoption photos, not on real lost-pet cases.
 - An AI-made picture of the right animal can pass the check.
 - About 1 in 4 pets pasted onto a new background gets past the copy check.
+- The detector sometimes finds no animal in a clear photo, most often with dark, curly-coated dogs. Another photo usually works.
 - Pets with one plain colour cause more false alerts.
 - Two photos taken seconds apart can look like a copy.
 
@@ -80,6 +83,8 @@ Photos stay on your device. If you share a notice, the link itself contains a sm
 | `index.html` | The app |
 | `malay.js` | The Malay text. To fix a translation, change only the Malay half of a line |
 | `model.json` | Our trained layer, the alert settings and the test results |
+| `samples.json`, `samples/` | Two sample pets, with a notice photo and a "found" photo of each |
+| `tests/` | Checks on the translations, model file and samples. Run `node --test` |
 
 ## Run it on your computer
 
@@ -89,3 +94,4 @@ Run `python -m http.server 8000` in this folder, then open `http://localhost:800
 
 - [YOLOS-tiny](https://huggingface.co/Xenova/yolos-tiny) and [DINOv2-small](https://huggingface.co/Xenova/dinov2-small), run with [Transformers.js](https://github.com/huggingface/transformers.js)
 - Our layer was trained on a Kaggle dataset of pet adoption listings. No photos from it are in this repo.
+- Sample photos of Socks and Bo are White House photographs in the public domain, from Wikimedia Commons: [Socks, notice](https://commons.wikimedia.org/wiki/File:Socks_the_Cat_Official_Portrait.jpg), [Socks, found](https://commons.wikimedia.org/wiki/File:Socks_the_Cat_Explores.jpg), [Bo, notice](https://commons.wikimedia.org/wiki/File:First_Dog_Bo_Obama.jpg), [Bo, found](https://commons.wikimedia.org/wiki/File:Bo_Obama_March_2010_(a).jpg).
