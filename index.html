@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balik: lost pets come home</title>
+<meta name="description" content="Check a found pet against lost notices. Rewards nobody claims go to a rescue.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
+<style>
+/* A corridor wall with a painted rail, lost notices with tear-off strips, pink receipt slips. */
+:root{--ink:#000;--lemon:#fbf27a;--pink:#f8c3d2;--stamp:#2f35a8;--red:#b5122b}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 1.0625rem/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#eef2ec 0 44%,#7fa897 44% calc(44% + 6px),#bcd6c8 calc(44% + 6px))}
+header,main,footer{max-width:46rem;margin:0 auto;padding:1rem}
+header,nav,.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.1rem}
+.row{align-items:center;margin-bottom:.9rem}
+.brand{font-size:1.5rem;font-weight:900;font-stretch:118%;text-decoration:none;margin-right:auto}
+nav a,.brand{color:inherit}
+nav a{padding:.3rem 0;text-underline-offset:.3em}
+nav a[aria-current]{font-weight:800;text-decoration-thickness:3px}
+main{outline:0;min-height:60vh}
+footer{font-size:.9rem;padding-bottom:5rem}
+h1{font-size:clamp(1.9rem,6.2vw,3rem);line-height:1.05;font-weight:900;font-stretch:112%;letter-spacing:-.015em;margin:.6rem 0 .9rem;text-wrap:balance}
+h2{font-size:1.35rem;line-height:1.15;font-weight:850;font-stretch:108%;margin:0 0 .5rem}
+p{margin:0 0 .9rem;max-width:62ch}
+details{margin-bottom:.9rem}
+.btn{display:inline-block;font:inherit;font-weight:750;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:2px;padding:.6rem 1rem;cursor:pointer;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink)}
+.link{font:inherit;color:inherit;background:none;border:0;padding:.3rem 0;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
+.sheet,.slip{background:#fff;padding:1.3rem 1.2rem .6rem;margin:1.2rem 0;box-shadow:0 14px 18px -14px rgba(0,0,0,.5)}
+.slip{background:var(--pink);border-left:10px dotted #fff}
+.wall{display:grid;gap:2.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));margin-top:2.2rem}
+.notice{position:relative;display:flex;flex-direction:column;transform:rotate(var(--tilt,0deg));filter:drop-shadow(0 9px 7px rgba(0,0,0,.28))}
+.notice::before{content:"";position:absolute;z-index:1;top:-.7rem;left:calc(50% - 2.6rem);width:5.2rem;height:1.5rem;background:rgba(255,255,255,.7);transform:rotate(-2deg)}
+.notice>div{flex:1;background:var(--lemon);padding:1.5rem 1.1rem .4rem}
+.notice img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--ink);margin-bottom:.8rem}
+.strips{display:grid;grid-template-columns:repeat(8,1fr);height:7rem;width:100%;border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.strips span{writing-mode:vertical-rl;display:grid;place-items:center;overflow:hidden;white-space:nowrap;font-size:.85rem;font-weight:750;background:var(--lemon);border-top:2px dashed var(--ink);border-right:1px dashed var(--ink)}
+.strips span:last-child{border-right:0}
+.strips .gone{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.strips span{transition:transform .15s}.strips:active span:nth-child(3){transform:translateY(.9rem) rotate(4deg)}}
+label{display:block;font-weight:700;margin:0 0 1rem}
+small{display:block;font-size:.92rem;font-weight:400}
+input,select{font:inherit;color:inherit;width:100%;margin-top:.25rem;padding:.55rem .7rem;background:#fff;border:2px solid var(--ink);border-radius:2px}
+input[type=radio]{width:1.15rem;height:1.15rem;margin:0 .6rem 0 0;accent-color:var(--ink);vertical-align:-.15em}
+.opt{border:2px solid var(--ink);padding:.7rem .9rem;margin-bottom:.6rem;cursor:pointer}
+.opt:has(input:checked){background:var(--lemon)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 1rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1rem 0}
+figure{margin:0}
+.pair img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
+figcaption{font-size:.95rem;margin-top:.3rem}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1rem;margin:0 0 1.2rem}
+.picks button{font:inherit;font-weight:700;text-align:left;color:inherit;background:var(--lemon);border:2px solid var(--ink);padding:0;cursor:pointer}
+.picks img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.picks span{display:block;padding:.5rem .6rem}
+.shot{padding:0;border:2px solid var(--ink);background:none;cursor:pointer}
+.shot img{display:block;width:7rem;height:7rem;object-fit:cover}
+h1.stamp{display:inline-block;font-size:clamp(1.4rem,5vw,2.1rem);color:var(--stamp);border:4px solid currentColor;padding:.3rem .8rem;transform:rotate(-3deg);margin:1rem 0}
+h1.copy{color:var(--red)}
+h1.none,h1.unsure,h1.ask{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin:0 0 1rem}
+td{padding:.5rem .8rem .5rem 0;border-bottom:1px solid var(--ink);vertical-align:top}
+td:last-child{padding-right:0;font-weight:700}
+#status{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:.8rem 1rem;text-align:center;font-weight:650}
+#status.bad{background:var(--red)}
+#status:empty{display:none}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#lost">Balik</a>
+<nav aria-label="Main"><a href="#found">I found a pet</a><a href="#post">I lost a pet</a><a href="#mine">My notices</a><a href="#given">Gifts</a><a href="#how">How it works</a></nav></header>
+<main id="view" tabindex="-1"></main>
+<footer>Hackathon demo. Payments are simulated and no money moves. Not run by PetFinder.my. Photos stay on this device unless you share a link.</footer>
+<div id="status" role="status"></div>
+<script type="module">
+const LIB='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+const WORK=640,DET=416,CROP=224,PAD='rgb(124,116,104)',MEAN=[.485,.456,.406],STD=[.229,.224,.225];
+const AREAS=['Johor','Kedah','Kelantan','Kuala Lumpur','Labuan','Melaka','Negeri Sembilan','Pahang','Penang','Perak','Perlis','Putrajaya','Sabah','Sarawak','Selangor','Terengganu'];
+const RESCUES=['Demo Rescue, Klang','Demo Shelter, Ipoh','Demo Cat Rescue, Penang'];
+const TASKS=['with your open hand beside it','from its left side','with a shoe beside it'];
+
+// ---------- settings: untested starters, replaced by the notebook's model.json ----------
+let P={id:'starter',t_match:.8,t_low:.62,t_copy:.8,copy_detail:true,cat_id:17,dog_id:18,det_min:.4};
+let samples=[];
+const floats=s=>new Float32Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+const ready=(async()=>{
+  try{const r=await fetch('model.json');if(r.ok){const m=await r.json();P={...P,...m,W:floats(m.weight),b:floats(m.bias)}}}catch{}
+  try{const r=await fetch('samples.json');if(r.ok)samples=await r.json()}catch{}
+})();
+
+// ---------- small helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const rm=n=>'RM'+Math.round(n).toLocaleString('en-MY');
+const uid=()=>Math.random().toString(36).slice(2,10).padEnd(8,'0');
+const day=d=>new Date(d).toLocaleDateString('en-MY',{day:'numeric',month:'long',year:'numeric'});
+const wait=(ms=40)=>new Promise(r=>setTimeout(r,ms));
+const say=(t='',bad=false)=>{const e=$('#status');e.textContent=t;e.className=bad?'bad':''};
+const read=k=>{try{return JSON.parse(localStorage.getItem('balik-'+k))||[]}catch{return[]}};
+const write=(k,v)=>localStorage.setItem('balik-'+k,JSON.stringify(v));
+const D={posts:read('posts'),claims:read('claims'),receipts:read('receipts')};
+const S={view:'lost',busy:false};
+const post=id=>D.posts.find(p=>p.id===id);
+const save=()=>{try{for(const k in D)write(k,D[k])}catch{say('This browser is full or blocks saving, so notices will vanish when you close the page.',true)}};
+const dot=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
+const unit=v=>{const n=Math.sqrt(dot(v,v))||1;return Float32Array.from(v,x=>x/n)};
+const mean=L=>{const o=new Float32Array(L[0].length);for(const v of L)for(let i=0;i<o.length;i++)o[i]+=v[i]/L.length;return o};
+const template=p=>unit(mean(p.photos.map(f=>f.emb)));
+const short=v=>Array.from(v,x=>+x.toFixed(5));
+
+// ---------- pictures ----------
+const pen=c=>c.getContext('2d');
+function board(w,h,fill='#fff'){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle=fill;g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';return c;
+}
+function scale(src,W,H){                        // halve in steps, so small copies stay smooth
+  let s=src,w=src.width,h=src.height;
+  while(w>=2*W&&h>=2*H){const c=board(w>>1,h>>1);pen(c).drawImage(s,0,0,c.width,c.height);s=c;w=c.width;h=c.height}
+  const c=board(W,H);pen(c).drawImage(s,0,0,W,H);return c;
+}
+const within=(s,max)=>{const k=Math.min(1,max/Math.max(s.width,s.height));return scale(s,Math.max(1,Math.round(s.width*k)),Math.max(1,Math.round(s.height*k)))};
+const jpg=(c,max,q=.8)=>within(c,max).toDataURL('image/jpeg',q);
+async function fromUrl(u){const i=new Image();i.src=u;await i.decode();return within(i,WORK)}
+async function fromFile(f){
+  const u=URL.createObjectURL(f);
+  try{return await fromUrl(u)}catch{throw new Error('That file did not open as a photo. Use a JPG or PNG.')}finally{URL.revokeObjectURL(u)}
+}
+function square(c,b){                           // the same crop as square() in the notebook
+  const W=c.width,H=c.height,x0=b[0]*W,y0=b[1]*H,x1=b[2]*W,y1=b[3]*H,s=Math.max(Math.round(Math.max(x1-x0,y1-y0)*1.3),16),o=board(s,s,PAD);
+  pen(o).drawImage(c,-Math.round((x0+x1)/2-s/2),-Math.round((y0+y1)/2-s/2));return scale(o,CROP,CROP);
+}
+function tight(c,b){
+  const x=Math.floor(b[0]*c.width),y=Math.floor(b[1]*c.height),o=board(Math.max(8,Math.floor(b[2]*c.width)-x),Math.max(8,Math.floor(b[3]*c.height)-y));
+  pen(o).drawImage(c,-x,-y);return o;
+}
+
+// ---------- the two models, run on this device ----------
+let M=null,loading=null;
+function models(){
+  return loading??=(async()=>{
+    await ready;say('Downloading the photo checker. This happens once.');
+    const {AutoModel,AutoModelForObjectDetection,Tensor,env}=await import(LIB);
+    env.allowLocalModels=false;const got={};
+    const o={dtype:'q8',device:'wasm',progress_callback:p=>{
+      if(p.status!=='progress'||!p.total)return;
+      got[p.name+p.file]=[p.loaded,p.total];
+      const [a,b]=Object.values(got).reduce((s,x)=>[s[0]+x[0],s[1]+x[1]],[0,0]);
+      say(`Downloading the photo checker, once: ${Math.round(a/1e6)} of ${Math.round(b/1e6)} MB`);
+    }};
+    const [det,dino]=await Promise.all([AutoModelForObjectDetection.from_pretrained('Xenova/yolos-tiny',o),AutoModel.from_pretrained('Xenova/dinov2-small',o)]);
+    M={det,dino,Tensor};
+  })().catch(e=>{console.error(e);loading=null;throw new Error('The photo checker did not download. Check your connection and try again.')});
+}
+function tensor(c){
+  const w=c.width,h=c.height,d=pen(c).getImageData(0,0,w,h).data,n=w*h,x=new Float32Array(3*n);
+  for(let i=0;i<n;i++)for(let k=0;k<3;k++)x[k*n+i]=(d[4*i+k]/255-MEAN[k])/STD[k];
+  return new M.Tensor('float32',x,[1,3,h,w]);
+}
+async function findPet(c){                      // the clearest cat or dog, and how many there are
+  const {logits,pred_boxes}=await M.det({pixel_values:tensor(scale(c,DET,DET))});
+  const [,nq,nc]=logits.dims,L=logits.data,B=pred_boxes.data,seen=[];
+  for(let q=0;q<nq;q++){
+    let top=-Infinity,sum=0;
+    for(let k=0;k<nc;k++)top=Math.max(top,L[q*nc+k]);
+    for(let k=0;k<nc;k++)sum+=Math.exp(L[q*nc+k]-top);
+    const cat=Math.exp(L[q*nc+P.cat_id]-top)/sum,dog=Math.exp(L[q*nc+P.dog_id]-top)/sum,p=Math.max(cat,dog);
+    if(p<P.det_min)continue;
+    const [x,y,w,h]=B.slice(q*4,q*4+4);
+    seen.push({p,species:cat>=dog?'cat':'dog',a:[x-w/2,y-h/2,x+w/2,y+h/2]});
+  }
+  if(!seen.length)return null;
+  seen.sort((a,b)=>b.p-a.p);
+  const area=a=>(a[2]-a[0])*(a[3]-a[1]),kept=[];
+  for(const s of seen){
+    const repeat=kept.some(k=>{
+      const w=Math.min(s.a[2],k.a[2])-Math.max(s.a[0],k.a[0]),h=Math.min(s.a[3],k.a[3])-Math.max(s.a[1],k.a[1]);
+      return w>0&&h>0&&w*h>.5*Math.min(area(s.a),area(k.a));
+    });
+    if(!repeat)kept.push(s);
+  }
+  return{species:seen[0].species,box:seen[0].a.map(v=>Math.min(1,Math.max(0,v))),count:kept.length};
+}
+async function onePet(c,where){
+  const pet=await findPet(c);
+  if(!pet)throw new Error(`No cat or dog found in ${where}. Move closer, add light, and keep one animal in the picture.`);
+  if(pet.count>1)throw new Error(`There is more than one animal in ${where}. Use a photo with just one.`);
+  return pet;
+}
+function pool(t){                               // summary token, then the average patch
+  const [,n,d]=t.dims,a=t.data,c=new Float32Array(d),p=new Float32Array(d),f=new Float32Array(2*d);
+  for(let j=0;j<d;j++)c[j]=a[j];
+  for(let i=1;i<n;i++)for(let j=0;j<d;j++)p[j]+=a[i*d+j];
+  const u=unit(c),v=unit(p);for(let j=0;j<d;j++){f[j]=u[j]*Math.SQRT1_2;f[d+j]=v[j]*Math.SQRT1_2}
+  return f;
+}
+function project(f){                            // the layer trained in the notebook
+  if(!P.W)return f;
+  const o=new Float32Array(P.b.length);
+  for(let i=0;i<o.length;i++){let s=P.b[i];for(let j=0;j<f.length;j++)s+=P.W[i*f.length+j]*f[j];o[i]=s}
+  return unit(o);
+}
+const describe=async(c,box)=>project(pool((await M.dino({pixel_values:tensor(square(c,box))})).last_hidden_state));
+
+// ---------- is one photo a cut-out of the other? ----------
+function shrink(g,W,H){                         // average over areas
+  const o=new Float32Array(W*H),sx=g.w/W,sy=g.h/H;
+  for(let y=0;y<H;y++){const y0=y*sy,y1=Math.min(y0+sy,g.h);
+    for(let x=0;x<W;x++){const x0=x*sx,x1=Math.min(x0+sx,g.w);let s=0,n=0;
+      for(let j=Math.floor(y0);j<y1;j++){const a=Math.min(j+1,y1)-Math.max(j,y0);
+        for(let i=Math.floor(x0);i<x1;i++){const b=a*(Math.min(i+1,x1)-Math.max(i,x0));s+=b*g.d[j*g.w+i];n+=b}}
+      o[y*W+x]=s/n}}
+  return{w:W,h:H,d:o};
+}
+function grey(c){
+  const w=c.width,h=c.height,k=64/Math.max(w,h),p=pen(c).getImageData(0,0,w,h).data,d=new Float32Array(w*h);
+  for(let i=0;i<d.length;i++)d[i]=.299*p[4*i]+.587*p[4*i+1]+.114*p[4*i+2];
+  return shrink({w,h,d},Math.max(8,Math.round(w*k)),Math.max(8,Math.round(h*k)));
+}
+function sharpen({w,h,d}){                      // remove slow brightness changes
+  const R=16,K=Array.from({length:33},(_,i)=>Math.exp(-((i-R)**2)/32)),t=K.reduce((a,b)=>a+b),a=new Float32Array(w*h),b=new Float32Array(w*h);
+  const at=(i,n)=>{if(n<2)return 0;const p=2*n-2;i=((i%p)+p)%p;return i<n?i:p-i};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let i=-R;i<=R;i++)s+=K[i+R]*d[y*w+at(x+i,w)];a[y*w+x]=s/t}
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){let s=0;for(let i=-R;i<=R;i++)s+=K[i+R]*a[at(y+i,h)*w+x];b[y*w+x]=d[y*w+x]-s/t}
+  return{w,h,d:b};
+}
+const prep=c=>P.copy_detail?sharpen(grey(c)):grey(c);
+const mirror=g=>{const d=new Float32Array(g.d.length);for(let y=0;y<g.h;y++)for(let x=0;x<g.w;x++)d[y*g.w+x]=g.d[y*g.w+g.w-1-x];return{w:g.w,h:g.h,d}};
+function middle(g){                             // the centre of a pet's box: mostly animal, little background
+  const y=Math.floor(g.h*(1-.7)/2),x=Math.floor(g.w*(1-.7)/2),w=g.w-2*x,h=g.h-2*y,d=new Float32Array(w*h);
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++)d[j*w+i]=g.d[(j+y)*g.w+i+x];
+  return{w,h,d};
+}
+function fit(T,I,most=1){                       // slide T over I at a range of sizes, keep the best match
+  const k=Math.min(I.w/T.w,I.h/T.h,most);let best=0;
+  for(let s=1;s>.49;s-=.05){
+    const w=Math.round(T.w*k*s),h=Math.round(T.h*k*s);if(Math.min(w,h)<20)break;
+    const t=shrink(T,w,h).d,n=w*h;let m=0,v=0;
+    for(let i=0;i<n;i++)m+=t[i]/n;
+    for(let i=0;i<n;i++){t[i]-=m;v+=t[i]*t[i]}
+    if(v/n<1)continue;
+    for(let y=0;y+h<=I.h;y++)for(let x=0;x+w<=I.w;x++){
+      let a=0,b=0,c=0;
+      for(let j=0;j<h;j++)for(let i=0,p=(y+j)*I.w+x,q=j*w;i<w;i++,p++,q++){const z=I.d[p];a+=z;b+=z*z;c+=z*t[q]}
+      const u=b-a*a/n;if(u/n>.25)best=Math.max(best,c/Math.sqrt(u*v));
+    }
+  }
+  return best;
+}
+function copyScore(f,o){                        // f: the finder's photo, o: one of the owner's
+  let best=0;
+  for(const turn of [g=>g,mirror]){
+    const g=turn(f.grey);
+    best=Math.max(best,fit(g,o.full),fit(o.full,g),fit(o.pet,g),fit(middle(o.pet),turn(f.pet),1.25));
+  }
+  return best;
+}
+const cache=new WeakMap();
+async function thumbs(f){if(!cache.has(f)){const c=await fromUrl(f.src);cache.set(f,{full:prep(c),pet:prep(tight(c,f.box))})}return cache.get(f)}
+
+// ---------- checking a found animal ----------
+async function fresh(p){                        // re-read a notice made with older settings
+  if(p.v===P.id)return;
+  for(const f of p.photos)f.emb=short(await describe(await fromUrl(f.src),f.box));
+  p.v=P.id;save();
+}
+async function check(c,{pick=null}={}){         // pick: compare with one chosen notice, using both photos
+  const now=Date.now(),past=read('checks').filter(t=>now-t<36e5);
+  if(past.length>=30)throw new Error('That is 30 checks in an hour, which is the limit. Try again later.');
+  try{write('checks',[...past,now])}catch{}
+  await models();say('Looking for a cat or dog…');await wait();
+  const pet=await onePet(c,'that photo');
+  say('Comparing with the notices…');await wait();
+  const emb=await describe(c,pet.box),found={src:jpg(c,480),emb,grey:prep(c),pet:prep(tight(c,pet.box))};
+  const use=pick&&S.first?unit(mean([S.first.emb,emb])):emb,rows=[];
+  for(const p of D.posts.filter(p=>p.status==='lost'&&(!pick||p.id===pick))){await fresh(p);rows.push({p,sim:dot(use,template(p)),copy:0})}
+  rows.sort((a,b)=>b.sim-a.sim);
+  const near=pick?rows:rows.filter(r=>r.sim>=P.t_low).slice(0,5);
+  say('Checking for copied photos…');
+  for(const r of near)for(const f of r.p.photos){await wait(0);r.copy=Math.max(r.copy,copyScore(found,await thumbs(f)))}
+  const stolen=near.find(r=>r.copy>=P.t_copy),top=stolen||near[0]||null;
+  const kind=stolen?'copy':!top?'none':top.sim>=P.t_match?'match':pick?'ask':'pick';
+  S.result={kind,top,near,found,picked:!!pick};if(!pick)S.first=found;
+  S.picked=null;say();go('found');
+}
+async function addPost(f,shots){
+  await models();const photos=[];let species;
+  for(const [n,c] of shots.entries()){
+    say(`Reading ${f.name}, photo ${n+1} of ${shots.length}…`);await wait();
+    const pet=await onePet(c,`photo ${n+1}`);
+    species??=pet.species;photos.push({src:jpg(c,480),box:pet.box,emb:short(await describe(c,pet.box))});
+  }
+  D.posts.unshift({id:uid(),v:P.id,status:'lost',mine:true,photos,species,...f});save();
+}
+async function fake(p){                         // what a scammer does: crop, mirror, brighten, save again
+  const f=p.photos[0],c=await fromUrl(f.src),b=f.box,k=.7+.2*Math.random(),w=Math.round(c.width*k),h=Math.round(c.height*k);
+  const at=(mid,size,full)=>Math.min(full-size,Math.max(0,mid-size*(.35+.3*Math.random())));
+  const o=board(w,h),g=pen(o),x=at((b[0]+b[2])/2*c.width,w,c.width),y=at((b[1]+b[3])/2*c.height,h,c.height);
+  g.translate(w,0);g.scale(-1,1);g.filter='brightness(1.15) contrast(1.1)';g.drawImage(c,-x,-y);
+  return fromUrl(o.toDataURL('image/jpeg',.5));
+}
+
+// ---------- sharing by link, with no server ----------
+const pack=o=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(o)),b=>String.fromCharCode(b)).join('')).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unpack=s=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+const enc8=v=>{const m=Math.max(...Array.from(v,x=>Math.abs(x)));return btoa(Array.from(v,x=>String.fromCharCode(Math.round(x/m*127)&255)).join(''))};
+const dec8=s=>short(unit(Array.from(atob(s),c=>c.charCodeAt(0)<<24>>24)));
+const link=(k,o)=>location.href.split('#')[0]+'#'+k+'='+pack(o);
+const B64=/^[A-Za-z0-9+/=]{100,60000}$/,ID=/^\w{4,16}$/;
+async function postLink(p){
+  const f=p.photos[0],c=await fromUrl(f.src);
+  return link('s',{i:p.id,n:p.name,k:p.species,a:p.area,d:p.date,t:p.note,w:p.reward>0||p.offered?1:0,r:p.rescue,b:f.box.map(v=>+v.toFixed(3)),v:p.v,e:enc8(template(p)),j:jpg(c,120,.6).split(',')[1]});
+}
+async function share(text,url){
+  if(navigator.share)try{return await navigator.share({text,url})}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+url);say('Link copied. Paste it into WhatsApp or Facebook.')}catch{prompt('Copy this link:',url)}
+}
+const damaged=()=>{S.view='lost';render();say('That link is damaged. Ask for it again.',true)};
+function importPost(s){
+  try{
+    const o=unpack(s);if(!ID.test(o.i)||!B64.test(o.j)||!B64.test(o.e)||o.b.length!==4)throw 0;
+    if(!post(o.i))D.posts.unshift({id:o.i,name:String(o.n).slice(0,30),species:o.k==='dog'?'dog':'cat',area:AREAS.includes(o.a)?o.a:'Malaysia',date:isNaN(new Date(o.d))?Date.now():o.d,note:String(o.t||'').slice(0,140),reward:0,offered:!!o.w,rescue:RESCUES[o.r]?+o.r:0,photos:[{src:'data:image/jpeg;base64,'+o.j,box:o.b.map(Number),emb:dec8(o.e)}],v:String(o.v),status:'lost',mine:false});
+    save();S.target=o.i;location.hash='found';
+  }catch{damaged()}
+}
+function importClaim(s){
+  try{
+    const o=unpack(s),p=post(o.p);if(!ID.test(o.i)||!B64.test(o.j))throw 0;
+    if(!p?.mine){S.view='lost';render();return say('Open this link on the device that posted the notice.',true)}
+    if(!D.claims.some(c=>c.id===o.i))D.claims.push({id:o.i,post:p.id,src:'data:image/jpeg;base64,'+o.j,kind:o.k==='match'?'match':'unsure',when:Date.now(),status:'new'});
+    save();location.hash='mine';
+  }catch{damaged()}
+}
+
+// ---------- pages ----------
+const options=(list,on)=>list.map((x,i)=>`<option value="${i}"${i===on?' selected':''}>${x}</option>`).join('');
+const line=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+const notice=(p,i)=>`<article class="notice" style="--tilt:${[-.7,.5,-.3,.8][i%4]}deg"><div>
+<img src="${p.photos[0].src}" alt="${esc(p.name)}, the lost ${esc(p.species)}"><h2>Hilang: ${esc(p.name)}</h2>
+<p>Lost ${esc(p.species)}, ${esc(p.area)}, since ${day(p.date)}. ${esc(p.note)}</p>
+<p>${p.reward>0||p.offered?'<strong>Reward offered.</strong> Keep it, or pass it on to a rescue.':'No reward offered.'}</p>
+<p class="row"><button class="link" data-act="gift" data-id="${p.id}">Give to a rescue in ${esc(p.name)}’s name</button><button class="link" data-act="share" data-id="${p.id}">Share</button></p></div>
+<button class="strips" data-act="mark" data-id="${p.id}" aria-label="I found ${esc(p.name)}">${[0,1,2,3,4,5,6,7].map(k=>`<span aria-hidden="true"${k===5?' class="gone"':''}>I found ${esc(p.name)}</span>`).join('')}</button></article>`;
+function answer(r){
+  const again='<button class="btn alt" data-act="again">Check another photo</button>';
+  const yours=`<figure><img src="${r.found.src}" alt="Your photo"><figcaption>Your photo</figcaption></figure>`;
+  const why=`<details><summary>Why this answer</summary><p>${r.near.length?`Same-pet scores: ${r.near.map(x=>esc(x.p.name)+' '+x.sim.toFixed(2)).join(', ')}.`:'No notice scored high enough to show.'} Alerts start at ${P.t_match.toFixed(2)}. Notices below ${P.t_low.toFixed(2)} are left out.${r.top?` Copy score ${r.top.copy.toFixed(2)}, blocked from ${P.t_copy.toFixed(2)}.`:''}</p></details>`;
+  if(r.kind==='pick')return `<h1 class="stamp unsure">Is it one of these?</h1><div class="pair">${yours}</div>
+<p>These notices look closest. Compare the face, markings and tail, then pick one.</p>
+<div class="picks">${r.near.map(x=>`<button data-act="pick" data-id="${x.p.id}"><img src="${x.p.photos[0].src}" alt=""><span>${esc(x.p.name)}, ${esc(x.p.area)}</span></button>`).join('')}</div>
+<div class="sheet"><p><button class="btn alt" data-act="nomatch">None of these</button></p>${why}</div>`;
+  const p=r.top?.p,n=p?esc(p.name):'',t=post(S.target);
+  const [title,text,next]={
+    match:['Same pet, new photo',`This looks like ${n}. The owner decides for certain when you meet.`,`<button class="btn" data-act="tell">Tell the owner</button>${r.near.length>1&&!r.picked?'<button class="btn alt" data-act="others">It is a different pet</button>':again}`],
+    ask:['Still not sure',`Send your photo and let ${n}’s owner decide.`,`<button class="btn" data-act="tell">Send to the owner</button>${again}`],
+    copy:['The owner’s own photo',`This matches a picture in ${n}’s notice, so it cannot show that you have ${n}. Take a new photo of the animal in front of you.`,again],
+    none:['No match','No open notice looks like this animal. A vet or shelter can scan it for a microchip.',(t?.status==='lost'?`<button class="btn" data-act="pick" data-id="${t.id}">I still think it is ${esc(t.name)}</button>`:'')+again]}[r.kind];
+  return `<h1 class="stamp ${r.kind}">${title}</h1><div class="pair">${yours}
+${p?`<figure><img src="${p.photos[0].src}" alt="${n}, from the notice"><figcaption>${n}, from the notice</figcaption></figure>`:''}</div>
+<div class="sheet"><p>${text}</p><div class="row">${next}</div>${why}</div>`;
+}
+const CALC=()=>{const c={posts:50,pledge:21,home:60,reward:300,share:40,...P.calc};return[
+  ['posts','Lost-pet posts',c.posts,'Our assumption'],['pledge','Owners who offer a reward, %',c.pledge,'39 of 187 owners, Ohio, 2005'],
+  ['home','Pets that get home, %',c.home,'Ohio, 2005: cats 53%, dogs 71%'],['reward','Average reward, RM',c.reward,'Our assumption'],
+  ['share','Share that reaches a rescue, %',c.share,P.survey?'Our survey, cut by 30%':'Our assumption until the survey is in'],['cost','Hosting, RM a month',20,'Allowance']]};
+const V={
+  lost(){
+    const open=D.posts.filter(p=>p.status==='lost');
+    return `<h1>Lost pets come home. Unclaimed rewards go to a rescue.</h1><p>Post a lost pet, or check an animal you have found. The photo check runs on this device.</p>
+<p class="row"><a class="btn" href="#found">I found a pet</a><a class="btn alt" href="#post">I lost a pet</a></p>
+${open.length?`<div class="wall">${open.map(notice).join('')}</div>`:`<div class="sheet"><h2>No lost pets on the wall yet</h2><p>To try it, post a photo of your own pet. Then check a different photo of the same pet, taken on another day.</p>
+<p class="row"><a class="btn" href="#post">Post a pet</a>${samples.length?'<button class="btn alt" data-act="samples">Add the sample pets</button>':''}</p></div>`}`;
+  },
+  found(){
+    const chosen=post(S.picked);
+    if(chosen)return `<h1>Take one more photo</h1><div class="pair">${chosen.photos.slice(0,2).map(f=>`<figure><img src="${f.src}" alt="${esc(chosen.name)}, from the notice"></figure>`).join('')}</div>
+<div class="sheet"><p>You picked ${esc(chosen.name)}. Photograph the animal you found now, ${S.task}.</p>
+<label>New photo<input type="file" accept="image/*" capture="environment" data-check="second"><small>On a phone, this opens the camera.</small></label>
+<p><button class="link" data-act="back">Go back</button></p></div>`;
+    if(S.result)return answer(S.result);
+    const open=D.posts.filter(p=>p.status==='lost'),t=open.find(p=>p.id===S.target);
+    return `<h1>Check an animal you found</h1><div class="sheet"><p>${t?`You picked ${esc(t.name)}. `:''}Your photo will be compared with every open notice (${open.length} now).</p>
+<label>Photo of the animal<input type="file" accept="image/*" data-check="first"><small>Use a new photo with one animal in it, close and in good light.</small></label></div>
+${samples.some(s=>s.found)?`<div class="sheet"><h2>No animal nearby?</h2><p>Pick a sample photo.</p><p class="row">${samples.map((s,i)=>s.found?`<button class="shot" data-act="sample" data-id="${i}"><img src="${esc(s.found)}" alt="Sample photo ${i+1}"></button>`:'').join('')}</p></div>`:''}
+${open.length?`<div class="sheet"><h2>Try to cheat it</h2><p>Scammers crop, mirror and re-save the owner’s own photo. This button does the same and runs the check.</p>
+<label>Notice<select id="cheat">${open.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><p><button class="btn alt" data-act="cheat">Send a doctored copy</button></p></div>`:''}`;
+  },
+  post(){
+    const today=new Date().toISOString().slice(0,10);
+    return `<h1>Post a lost pet</h1><form class="sheet" data-form="post">
+<label>Photos, up to four<input type="file" name="photos" accept="image/*" multiple required><small>Clear photos with only this pet in them. Different angles help.</small></label>
+<div class="two"><label>Name<input name="name" maxlength="30" required autocomplete="off"></label><label>Lost on<input type="date" name="date" max="${today}" value="${today}" required></label>
+<label>Area<select name="area">${AREAS.map(a=>`<option${a==='Selangor'?' selected':''}>${a}</option>`).join('')}</select></label>
+<label>Reward, RM<input type="number" name="reward" min="0" max="1000" step="10" value="200" required><small>Finders see that there is a reward, not how much. The limit is RM1,000.</small></label></div>
+<label>Anything that helps<input name="note" maxlength="140" placeholder="Red collar, shy with strangers"><small>Keep one detail to yourself, so you can test a finder.</small></label>
+<label>Rescue to support if the reward is passed on<select name="rescue">${options(RESCUES,0)}</select></label>
+<p><button class="btn">Post the notice</button></p></form>`;
+  },
+  mine(){
+    const list=D.posts.filter(p=>p.mine);
+    if(!list.length)return `<h1>My notices</h1><div class="sheet"><p>You have not posted a lost pet from this device.</p><p><a class="btn" href="#post">Post a lost pet</a></p></div>`;
+    return `<h1>My notices</h1><p>In this demo you play both sides, so photos you send as a finder arrive here for the owner.</p>${list.map(p=>{
+      const n=esc(p.name),open=D.claims.filter(c=>c.post===p.id&&(c.status==='new'||c.status==='held'));
+      if(p.status!=='lost')return `<article class="sheet"><h2>${n}</h2><p>${p.status==='home'?'Home.':'Notice taken down.'}</p></article>`;
+      return `<article class="sheet"><h2>${n}</h2>${open.length?open.map(c=>`<div class="pair"><figure><img src="${c.src}" alt="Photo from a finder"><figcaption>${c.kind==='match'?'The check says this is the same pet.':'The check was not sure. You decide.'}</figcaption></figure><figure><img src="${p.photos[0].src}" alt="${n}"><figcaption>${n}</figcaption></figure></div>
+${c.status==='held'?'<p>This finder has returned several pets this month, so a reviewer checks first.</p>':`<p>Meet in a public place. Pay nothing until ${n} is with you.</p><p class="row"><button class="btn" data-act="yes" data-id="${c.id}">${n} is home with me</button><button class="btn alt" data-act="no" data-id="${c.id}">Not my pet</button></p>`}`).join(''):'<p>No photos from finders yet.</p>'}
+<p class="row"><button class="link" data-act="share" data-id="${p.id}">Share this notice</button><button class="link" data-act="alone" data-id="${p.id}">${n} came home alone</button><button class="link" data-act="down" data-id="${p.id}">Take the notice down</button></p></article>`;
+    }).join('')}`;
+  },
+  home(){
+    const p=post(S.home?.p);if(!p)return V.mine();
+    const pick=`<label>Rescue<select name="rescue">${options(RESCUES,p.rescue)}</select></label><p><button class="btn">Confirm</button></p>`;
+    if(S.home.c&&p.reward>0)return `<h1>${esc(p.name)} is home</h1><form class="sheet" data-form="choice"><p>For the finder: the owner offered <strong>${rm(p.reward)}</strong>. What would you like to do with it?</p>
+<label class="opt"><input type="radio" name="what" value="keep" required>Keep it</label><label class="opt"><input type="radio" name="what" value="half">Keep half and give half to a rescue</label>
+<label class="opt"><input type="radio" name="what" value="pass">Give all of it to a rescue</label>${pick}</form>`;
+    const a=p.reward>0?[p.reward/4,p.reward/2,p.reward]:[10,20,50];
+    return `<h1>${esc(p.name)} is home</h1><form class="sheet" data-form="thanks"><p>${p.reward>0?`Your ${rm(p.reward)} reward was not needed. Would you like to give some of it to a rescue?`:'Would you like to thank a rescue?'}</p>
+${a.map(x=>`<label class="opt"><input type="radio" name="amount" value="${x}" required>${rm(x)}</label>`).join('')}<label class="opt"><input type="radio" name="amount" value="0">Not this time</label>${pick}</form>`;
+  },
+  gift(){
+    const p=post(S.gift);if(!p)return V.lost();
+    return `<h1>Give in ${esc(p.name)}’s name</h1><form class="sheet" data-form="gift"><p>This goes to ${RESCUES[p.rescue]}. It never goes to the owner or the finder.</p>
+${[5,10,20].map(x=>`<label class="opt"><input type="radio" name="amount" value="${x}" required>${rm(x)}</label>`).join('')}<p><button class="btn">Continue</button></p></form>`;
+  },
+  pay(){
+    const x=S.pay;if(!x)return V.mine();
+    return `<h1>Settle up</h1><div class="sheet"><table>${x.finder?line('To the finder',rm(x.finder)):''}${x.give?line('To '+RESCUES[x.rescue],rm(x.give)):''}</table>
+<p>At launch, the payer would send this straight to ${x.finder&&x.give?'each of them':x.give?'the rescue':'the finder'} by DuitNow QR. Balik never holds the money.</p>
+<p><button class="btn" data-act="paid">Pay ${rm(x.finder+x.give)} (simulated)</button></p></div>`;
+  },
+  given(){
+    const R=[...D.receipts].reverse();
+    if(!R.length)return `<h1>No gifts yet</h1><div class="sheet"><p>When a finder passes on a reward, or a friend gives in a pet’s name, the receipt appears here.</p></div>`;
+    return `<h1>${rm(R.reduce((s,r)=>s+r.amount,0))} for rescues</h1><p>Simulated. No money has moved.</p>${R.map(r=>`<article class="slip"><h2>Resit ${esc(r.id)}</h2><table>${line('To',RESCUES[r.rescue])}${line('Amount',rm(r.amount))}${line('In the name of',esc(r.pet))}${line('From',esc(r.from))}${line('Date',day(r.when))}</table></article>`).join('')}`;
+  },
+  how(){
+    const r=P.results,pc=x=>x==null?'Not measured':Math.round(100*x)+'%';
+    return `<h1>How it works</h1><div class="sheet"><h2>One photo, four answers</h2><table>${line('The owner’s own photo, even cropped or mirrored','Blocked')}${line('Same animal, new photo','The owner is told')}${line('Hard to tell','You pick from the five closest notices, then take a live photo')}${line('Different animal','No match')}</table></div>
+<div class="sheet"><h2>How often it is right</h2>${r?`${P.quick?'<p><strong>These numbers come from a short trial run.</strong></p>':''}<table>${line(`Right pet in the top 5 of ${r.gallery}, backgrounds removed`,pc(r.top5_removed))}${line('Same test, photos from different places',pc(r.top5_places))}${line('Same pet: owner told straight away',pc(r.same_alert))}${line('Same pet: shown among the closest notices',pc(r.same_unsure))}${line('Lookalike: owner told by mistake',pc(r.alike_alert))}${line('Doctored copies caught',pc(r.caught))}${line('Real photos blocked by mistake',pc(r.blocked))}</table><p>Measured on pets from rescuers the model never saw.</p>`:'<p>This copy runs on starter settings that have not been tested. Add the notebook’s model.json for real ones.</p>'}</div>
+<div class="sheet"><h2>What 1,000 monthly users could raise</h2><form data-form="calc" class="two">${CALC().map(([k,t,v,s])=>`<label>${t}<input type="number" min="0" step="any" name="${k}" value="${v}"><small>${s}</small></label>`).join('')}</form><p id="raised"></p></div>
+<div class="sheet"><h2>What it cannot do</h2><p>An AI-made picture of the right animal can pass the photo check, and so can some pets pasted onto a new background. That is why nobody pays until the owner has the pet. Pets with one plain colour cause more false alerts, and two photos taken seconds apart can look like a copy.</p></div>
+<div class="sheet"><h2>Checks</h2><p class="row"><button class="btn alt" data-act="selftest">Compare this browser with the notebook</button><button class="btn alt" data-act="reset">Clear this demo</button></p><p id="self"></p></div>`;
+  }
+};
+function calc(){
+  const f=$('[data-form=calc]');if(!f)return;const v=k=>Math.max(0,+f.elements[k].value||0);
+  $('#raised').textContent=`About ${rm(v('posts')*v('pledge')/100*v('home')/100*v('reward')*v('share')/100)} a month for rescues, against ${rm(v('cost'))} of hosting.`;
+}
+function render(){
+  $('#view').innerHTML=V[S.view]();
+  for(const a of document.querySelectorAll('nav a'))a.hash==='#'+S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
+  calc();$('#view').focus({preventScroll:true});
+}
+const show=()=>{render();scrollTo(0,0)};
+function go(v){if(location.hash==='#'+v)show();else location.hash=v}
+function route(){
+  say();const h=location.hash.slice(1);
+  if(h.startsWith('s='))return importPost(h.slice(2));
+  if(h.startsWith('c='))return importClaim(h.slice(2));
+  const v=Object.hasOwn(V,h)?h:'lost';
+  if(v==='found'&&S.view!=='found')S.result=S.first=S.picked=null;
+  S.view=v;show();
+}
+
+// ---------- what buttons and forms do ----------
+const ACT={
+  mark(id){S.target=id;S.result=S.first=S.picked=null;go('found')},
+  again(){S.result=S.first=S.picked=null;go('found')},
+  pick(id){S.picked=id;S.task=TASKS[Math.floor(Math.random()*TASKS.length)];show()},
+  back(){S.picked=null;show()},
+  nomatch(){S.result={...S.result,kind:'none',top:null};show()},
+  others(){const r=S.result;S.result={...r,kind:'pick',near:r.near.filter(x=>x!==r.top),top:null};show()},
+  async cheat(){await check(await fake(post($('#cheat').value)))},
+  async sample(i){await check(await fromUrl(samples[i].found))},
+  async samples(){
+    for(const s of samples)await addPost({name:s.name,area:s.area||'Selangor',date:s.date,note:s.note||'',reward:s.reward||200,rescue:0},await Promise.all(s.photos.map(u=>fromUrl(u))));
+    say();go('lost');
+  },
+  async share(id){const p=post(id);await share(`${p.name} is lost in ${p.area}. If you see them, check a photo here:`,await postLink(p))},
+  async tell(){
+    const r=S.result,p=r.top.p,kind=r.kind==='match'?'match':'unsure';
+    if(!p.mine){const c=await fromUrl(r.found.src);return share(`I may have found ${p.name}. Open this on the device that posted the notice:`,link('c',{i:uid(),p:p.id,k:kind,j:jpg(c,200,.6).split(',')[1]}))}
+    const n=D.claims.filter(c=>c.status==='home'&&Date.now()-c.when<30*864e5).length;
+    D.claims.push({id:uid(),post:p.id,src:r.found.src,kind,when:Date.now(),status:n>=3?'held':'new'});
+    save();S.result=null;go('mine');
+  },
+  yes(id){S.home={p:D.claims.find(c=>c.id===id).post,c:id};go('home')},
+  no(id){D.claims.find(c=>c.id===id).status='no';save();render()},
+  alone(id){S.home={p:id,c:null};go('home')},
+  down(id){post(id).status='closed';save();render()},
+  gift(id){S.gift=id;go('gift')},
+  paid(){
+    const x=S.pay,p=post(x.p);
+    if(x.give>0)D.receipts.push({id:uid().slice(0,6),when:Date.now(),pet:p.name,rescue:x.rescue,amount:x.give,from:x.from});
+    if(!x.friend){p.status='home';const c=D.claims.find(c=>c.id===x.c);if(c)c.status='home'}
+    save();S.pay=null;go(x.give>0?'given':'mine');
+  },
+  async selftest(){
+    await models();if(!P.probe)throw new Error('Add the notebook’s model.json first.');
+    say('Running the test picture…');await wait();
+    const x=new Float32Array(3*CROP*CROP);let i=0;
+    for(let c=1;c<=3;c++)for(let y=0;y<CROP;y++)for(let u=0;u<CROP;u++)x[i++]=Math.sin(.05*c*u+.03*c*y);
+    const t=await M.dino({pixel_values:new M.Tensor('float32',x,[1,3,CROP,CROP])}),s=dot(project(pool(t.last_hidden_state)),unit(P.probe));
+    say();$('#self').textContent=`Agreement with the notebook: ${(100*s).toFixed(1)}%. ${s>.97?'The browser and the notebook match.':'That is too low, so the scores here cannot be trusted.'}`;
+  },
+  reset(){if(confirm('Remove every notice, claim and receipt from this device?')){for(const k of ['posts','claims','receipts','checks'])localStorage.removeItem('balik-'+k);location.hash='lost';location.reload()}}
+};
+const FORM={
+  async post(f){
+    const e=f.elements,shots=[];for(const x of [...e.photos.files].slice(0,4))shots.push(await fromFile(x));
+    await addPost({name:e.name.value.trim(),area:e.area.value,date:e.date.value,note:e.note.value.trim(),reward:Math.min(1000,Math.max(0,+e.reward.value||0)),rescue:+e.rescue.value},shots);
+    say();go('lost');
+  },
+  choice(f){
+    const p=post(S.home.p),w=f.elements.what.value,give=w==='pass'?p.reward:w==='half'?p.reward/2:0;
+    S.pay={p:p.id,c:S.home.c,rescue:+f.elements.rescue.value,give,finder:p.reward-give,from:'Reward passed on by the finder'};go('pay');
+  },
+  thanks(f){
+    const give=+f.elements.amount.value;S.pay={p:S.home.p,c:S.home.c,rescue:+f.elements.rescue.value,give,finder:0,from:'Thank-you from the owner'};
+    give?go('pay'):ACT.paid();
+  },
+  gift(f){S.pay={p:S.gift,rescue:post(S.gift).rescue,give:+f.elements.amount.value,finder:0,from:'Gift from a friend',friend:true};go('pay')},
+  calc(){}
+};
+async function run(fn){
+  if(S.busy)return;S.busy=true;document.body.setAttribute('aria-busy','true');
+  try{await fn()}catch(e){console.error(e);say(e.message||'Something went wrong. Try again.',true)}
+  finally{S.busy=false;document.body.removeAttribute('aria-busy')}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)run(()=>ACT[b.dataset.act](b.dataset.id))});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;run(()=>FORM[f.dataset.form](f))});
+document.addEventListener('input',e=>{if(e.target.form?.dataset.form==='calc')calc()});
+document.addEventListener('change',e=>{
+  const i=e.target,f=i.files?.[0];if(!i.dataset.check||!f)return;
+  run(async()=>check(await fromFile(f),i.dataset.check==='second'?{pick:S.picked}:{})).then(()=>{i.value=''});
+});
+addEventListener('hashchange',route);
+route();
+ready.then(()=>{if(!S.busy&&['lost','found','how'].includes(S.view))render()});
+</script>
+<script defer src="malay.js"></script>
+</body>
+</html>
