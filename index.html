@@ -14,69 +14,73 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&display=swap">
 <style>
-/* A corridor wall with a painted rail, lost notices with tear-off strips, pink receipt slips. */
-:root{--ink:#000;--lemon:#fbf27a;--pink:#f8c3d2;--stamp:#2f35a8;--red:#b5122b}
+/* Warm light, soft paper notices, and tear-off strips you can pull. */
+:root{--ink:#1f1a33;--lemon:#fff3b8;--pink:#ffe0ea;--card:rgb(255 255 255/.88);--shade:0 1px 2px rgb(40 60 90/.07),0 22px 50px -18px rgb(40 60 110/.32);--spring:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.159,1.163,1.161,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.975 57.1%,.997 69.8%,1.003 76.9%,1.004 83.8%,1);--stamp:#2f35a8;--red:#b5122b}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:400 1.0625rem/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
-body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#eef2ec 0 44%,#7fa897 44% calc(44% + 6px),#bcd6c8 calc(44% + 6px))}
-header,main,footer{max-width:46rem;margin:0 auto;padding:1rem}
+#air,.still{position:fixed;inset:0;width:100%;height:100%;z-index:-1}.still{z-index:-2;background:linear-gradient(125deg,#c9f0dd,#bfe3ff 40%,#ffe6c2 70%,#ffd3dc)}
+header,main,footer{max-width:52rem;margin:0 auto;padding:1rem}
 header,nav,.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1.1rem}
 .row{align-items:center;margin-bottom:.9rem}
 .brand{font-size:1.5rem;font-weight:900;font-stretch:118%;text-decoration:none;margin-right:auto}
 nav a,.brand{color:inherit}
 nav a{padding:.3rem 0;text-underline-offset:.3em}
-nav a[aria-current]{font-weight:800;text-decoration-thickness:3px}
+nav a{text-decoration:none;padding:.5rem .85rem;margin:0 -.3rem;border-radius:2rem;font-weight:600;transition:background .3s}nav a:hover{background:rgb(255 255 255/.5)}nav a[aria-current]{font-weight:750;background:rgb(255 255 255/.8);box-shadow:var(--shade)}
 main{outline:0;min-height:60vh}
 footer{font-size:.9rem;padding-bottom:5rem}
 h1{font-size:clamp(1.9rem,6.2vw,3rem);line-height:1.05;font-weight:900;font-stretch:112%;letter-spacing:-.015em;margin:.6rem 0 .9rem;text-wrap:balance}
 h2{font-size:1.35rem;line-height:1.15;font-weight:850;font-stretch:108%;margin:0 0 .5rem}
 p{margin:0 0 .9rem;max-width:62ch}
 details{margin-bottom:.9rem}
-.btn{display:inline-block;font:inherit;font-weight:750;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:2px;padding:.6rem 1rem;cursor:pointer;text-decoration:none}
-.btn.alt{background:#fff;color:var(--ink)}
+.btn{display:inline-block;font:inherit;font-weight:750;background:linear-gradient(115deg,#1f1a33,#4a3a8c);color:#fff;border:0;border-radius:2rem;padding:.75rem 1.5rem;cursor:pointer;text-decoration:none;transition:transform .5s var(--spring)}.btn:hover{transform:translateY(-2px)}.btn:active{transform:scale(.95)}
+.btn.alt{background:rgb(255 255 255/.85);box-shadow:var(--shade);color:var(--ink)}
 .link{font:inherit;color:inherit;background:none;border:0;padding:.3rem 0;text-decoration:underline;text-underline-offset:.25em;cursor:pointer;text-align:left}
 :focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
-.sheet,.slip{background:#fff;padding:1.3rem 1.2rem .6rem;margin:1.2rem 0;box-shadow:0 14px 18px -14px rgba(0,0,0,.5)}
-.slip{background:var(--pink);border-left:10px dotted #fff}
+main:focus-visible{outline:0}
+::file-selector-button{font:inherit;font-weight:700;color:var(--ink);background:#e6ddff;border:0;border-radius:2rem;padding:.35rem 1rem;margin-right:.8rem;cursor:pointer}
+.sheet,.slip{background:var(--card);padding:1.6rem 1.6rem .8rem;margin:1.2rem 0;border-radius:2rem;box-shadow:var(--shade)}
+.slip{background:linear-gradient(140deg,#ffe0ea,#fff1dc)}
 .wall{display:grid;gap:2.4rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));margin-top:2.2rem}
-.notice{position:relative;display:flex;flex-direction:column;transform:rotate(var(--tilt,0deg));filter:drop-shadow(0 9px 7px rgba(0,0,0,.28))}
-.notice::before{content:"";position:absolute;z-index:1;top:-.7rem;left:calc(50% - 2.6rem);width:5.2rem;height:1.5rem;background:rgba(255,255,255,.7);transform:rotate(-2deg)}
-.notice>div{flex:1;background:var(--lemon);padding:1.5rem 1.1rem .4rem}
-.notice img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border:2px solid var(--ink);margin-bottom:.8rem}
+.notice{position:relative;display:flex;flex-direction:column;transform:rotate(var(--tilt,0deg));filter:drop-shadow(0 16px 18px rgb(40 60 110/.22));transition:transform .7s var(--spring)}.notice:hover{transform:translateY(-5px)}
+.notice>div{flex:1;background:linear-gradient(165deg,#fffdf2,var(--lemon));border-radius:1.9rem 1.9rem 0 0;padding:.8rem .8rem .5rem}.notice>div>:not(img){margin-left:.5rem;margin-right:.5rem}
+.notice img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1.3rem;margin-bottom:1rem}
 .strips{display:grid;grid-template-columns:repeat(8,1fr);height:7rem;width:100%;border:0;padding:0;background:none;font:inherit;color:inherit;cursor:pointer}
-.strips span{writing-mode:vertical-rl;display:grid;place-items:center;overflow:hidden;white-space:nowrap;font-size:.85rem;font-weight:750;background:var(--lemon);border-top:2px dashed var(--ink);border-right:1px dashed var(--ink)}
+.strips span{writing-mode:vertical-rl;display:grid;place-items:center;overflow:hidden;white-space:nowrap;font-size:.85rem;font-weight:750;background:var(--lemon);border-top:2px dashed rgb(31 26 51/.28);border-right:2px dashed rgb(31 26 51/.2);border-radius:0 0 .7rem .7rem}.strips span:first-child{border-bottom-left-radius:1.6rem}.strips span:last-child{border-bottom-right-radius:1.6rem}
 .strips span:last-child{border-right:0}
 .strips .gone{visibility:hidden}
-@media (prefers-reduced-motion:no-preference){.strips span{transition:transform .15s}.strips:active span:nth-child(3){transform:translateY(.9rem) rotate(4deg)}}
+@media (prefers-reduced-motion:no-preference){.strips span{transition:transform .6s var(--spring);transform-origin:50% 0}.strips:hover span:nth-child(odd){transform:rotate(1.6deg)}.strips:hover span:nth-child(even){transform:translateY(.3rem) rotate(-1.4deg)}.strips:active span:nth-child(3){transform:translateY(.9rem) rotate(4deg)}}
 label{display:block;font-weight:700;margin:0 0 1rem}
 small{display:block;font-size:.92rem;font-weight:400}
-input,select{font:inherit;color:inherit;width:100%;margin-top:.25rem;padding:.55rem .7rem;background:#fff;border:2px solid var(--ink);border-radius:2px}
+input,select{font:inherit;color:inherit;width:100%;margin-top:.25rem;padding:.75rem 1.1rem;background:rgb(255 255 255/.95);border:1.5px solid rgb(31 26 51/.16);border-radius:1.3rem}
 input[type=radio]{width:1.15rem;height:1.15rem;margin:0 .6rem 0 0;accent-color:var(--ink);vertical-align:-.15em}
-.opt{border:2px solid var(--ink);padding:.7rem .9rem;margin-bottom:.6rem;cursor:pointer}
-.opt:has(input:checked){background:var(--lemon)}
+.opt{background:rgb(255 255 255/.75);border-radius:1.4rem;padding:.9rem 1.1rem;margin-bottom:.6rem;cursor:pointer;transition:background .3s}
+.opt:has(input:checked){background:linear-gradient(120deg,#fff3b8,#ffdcc8)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:0 1rem}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:1rem 0}
 figure{margin:0}
-.pair img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff}
+.pair img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#fff;border-radius:1.5rem}
 figcaption{font-size:.95rem;margin-top:.3rem}
 .picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1rem;margin:0 0 1.2rem}
-.picks button{font:inherit;font-weight:700;text-align:left;color:inherit;background:var(--lemon);border:2px solid var(--ink);padding:0;cursor:pointer}
+.picks button{font:inherit;font-weight:700;text-align:left;color:inherit;background:var(--card);box-shadow:var(--shade);border:0;border-radius:1.5rem;overflow:hidden;padding:0;cursor:pointer;transition:transform .6s var(--spring)}.picks button:hover,.shot:hover{transform:translateY(-4px) scale(1.02)}
 .picks img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .picks span{display:block;padding:.5rem .6rem}
-.shot{padding:0;border:2px solid var(--ink);background:none;cursor:pointer}
+.shot{padding:0;border:0;border-radius:1.5rem;overflow:hidden;box-shadow:var(--shade);background:none;cursor:pointer;transition:transform .6s var(--spring)}
 .shot img{display:block;width:7rem;height:7rem;object-fit:cover}
-h1.stamp{display:inline-block;font-size:clamp(1.4rem,5vw,2.1rem);color:var(--stamp);border:4px solid currentColor;padding:.3rem .8rem;transform:rotate(-3deg);margin:1rem 0}
+h1.stamp{display:inline-block;font-size:clamp(1.4rem,5vw,2.1rem);color:var(--stamp);background:rgb(255 255 255/.92);border-radius:3rem;box-shadow:var(--shade);padding:.65rem 1.5rem;margin:1rem 0;animation:land .9s var(--spring)}@keyframes land{from{transform:scale(.5);opacity:0}}
 h1.copy{color:var(--red)}
 h1.none,h1.unsure,h1.ask{color:var(--ink)}
 table{width:100%;border-collapse:collapse;margin:0 0 1rem}
-td{padding:.5rem .8rem .5rem 0;border-bottom:1px solid var(--ink);vertical-align:top}
+td{padding:.5rem .8rem .5rem 0;border-bottom:1px solid rgb(31 26 51/.12);vertical-align:top}
 td:last-child{padding-right:0;font-weight:700}
-#status{position:fixed;inset:auto 0 0;background:var(--ink);color:#fff;padding:.8rem 1rem;text-align:center;font-weight:650}
+#status{position:fixed;inset:auto 1rem 1rem;width:fit-content;max-width:calc(100vw - 2rem);margin:auto;border-radius:2rem;background:var(--ink);color:#fff;padding:.8rem 1.6rem;text-align:center;font-weight:650;box-shadow:var(--shade)}
 #status.bad{background:var(--red)}
 #status:empty{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<canvas id="air" aria-hidden="true" data-fluid="#c9f0dd,#a9d8ff,#ffe3b5,#ffc9d6,#d9ccff"></canvas><div class="still"></div>
+<script src="fluid.js" defer></script>
 <header><a class="brand" href="#lost">Balik</a>
 <nav aria-label="Main"><a href="#found">I found a pet</a><a href="#post">I lost a pet</a><a href="#mine">My notices</a><a href="#given">Gifts</a><a href="#how">How it works</a></nav></header>
 <main id="view" tabindex="-1"></main>
