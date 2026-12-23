@@ -1,0 +1,4 @@
+[
+  {"name": "Socks", "species": "cat", "area": "Selangor", "reward": 200, "photos": ["samples/socks-notice.jpg"], "found": "samples/socks-found.jpg"},
+  {"name": "Bo", "species": "dog", "area": "Penang", "reward": 300, "photos": ["samples/bo-notice.jpg"], "found": "samples/bo-found.jpg"}
+]
