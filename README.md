@@ -51,17 +51,27 @@ It all runs in the browser:
 
 ## Results
 
-We tested on 1,324 pets from rescuers the model never saw. The score is how often the right pet is among the five closest out of 500 of the same species. Brackets show the 95% range.
+These are the scores saved with the model in this repo (`m2612231716`), and the same ones the app shows under **How it works**. The pets came from rescuers the model never saw.
 
-| Method | Photos from different places | Backgrounds removed |
+| Test | Score |
+|---|---|
+| Right pet in the closest five of 500, photos from different places | 81% |
+| Right pet in the closest five of 500, backgrounds removed | 82% |
+| Same pet: owner told straight away | 61% |
+| Same pet: shown as a possible match | 39% |
+| Lookalike (same species, breed and main colour): false alert | 1% |
+| Doctored copies caught | 96% |
+| Real photos blocked by mistake | 1% |
+
+An earlier run compared our layer with simpler methods on 1,324 pets. Brackets show the 95% range.
+
+| Method, earlier run | Photos from different places | Backgrounds removed |
 |---|---|---|
 | Colour and coat filter, if the finder enters exactly what the owner did | 55% (51% to 59%) | Not tested |
 | DINOv2-small before training | 47% (44% to 50%) | 67% (64% to 70%) |
 | **DINOv2-small with our layer** | **74% (71% to 77%)** | **81% (78% to 83%)** |
 
-- **Same pet, different places:** 54% trigger an alert, 41% count as possible matches, and 5% are missed.
-- **Lookalikes** (same species, breed and main colour): 1% trigger a false alert.
-- **Copies:** 96% of 2,162 doctored photos were caught, and 1% of real photos were blocked by mistake.
+In that run, 54% of same-pet photos triggered an alert, 41% counted as possible matches and 5% were missed.
 
 ## Limits
 
